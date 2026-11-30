@@ -1,0 +1,77 @@
+# This repo is public. Personal data never goes in it: photos, frames, the
+# SQLite store, reports, CGM and pump exports, the grid, and keys.
+# Keep your photo folder and data outside the repo too; these rules are a
+# second line of defence, not the first.
+
+# Data folders
+data/
+photos/
+exports/
+reports/
+frames/
+private/
+
+# Photos and video
+*.jpg
+*.jpeg
+*.png
+*.heic
+*.heif
+*.webp
+*.gif
+*.tif
+*.tiff
+*.dng
+*.mov
+*.mp4
+*.m4v
+
+# Data files (CGM/pump exports, grids, stores)
+*.parquet
+*.feather
+*.arrow
+*.csv
+*.tsv
+*.xlsx
+*.xls
+*.json
+!.vscode/*.json
+*.jsonl
+*.sqlite
+*.sqlite3
+*.db
+*.db-journal
+*.db-wal
+*.npz
+*.npy
+*.pkl
+*.pickle
+*.zip
+*.gz
+
+# Keys and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*secret*
+*credential*
+*token*
+!**/tokens.py
+.tconnectsync*
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+build/
+dist/
+
+# macOS
+.DS_Store
