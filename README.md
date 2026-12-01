@@ -82,8 +82,13 @@ dose, and the pump entry stays the record of truth.
 
 ## Running it
 
-Copy the meal photos off the phone into a folder outside the repo, for example
-`~/glucoast-photos/`. Then:
+Any meal photos work, from the phone's own camera now and from the glasses
+later. iPhone HEIC files are read directly. Copy them into a folder outside the
+repo, for example `~/glucoast-photos/`, keeping their original capture data:
+in Photos on the Mac, select them and use File > Export > Export Unmodified
+Original. Matching to the pump uses each photo's capture time; a photo without
+one falls back to the file's modified time, which after copying is usually the
+copy time, and the run prints a warning listing those photos. Then:
 
 ```sh
 glucoast run ~/glucoast-photos --limit 3     # trial on the first 3 meals

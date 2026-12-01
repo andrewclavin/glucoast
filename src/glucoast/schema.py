@@ -19,6 +19,7 @@ class Photo:
     taken_at_utc: datetime  # timezone-aware, UTC
     source: str  # capture source name, e.g. "folder", later "vanguard"
     device: str | None = None
+    time_from: str = "exif"  # "exif", or "file" when only the file's modified time was available
 
 
 @dataclass

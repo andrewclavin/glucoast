@@ -2,6 +2,7 @@ import io
 from datetime import datetime, timedelta, timezone
 
 import numpy as np
+import pytest
 from PIL import Image
 
 from glucoast.capture import FolderSource, group_into_meals
@@ -13,15 +14,37 @@ T0 = datetime(2026, 11, 2, 12, 0, 0)
 
 def test_exif_time_with_offset_becomes_utc(plate_factory):
     p = plate_factory("a.jpg", T0, offset="-05:00")
-    t, device = photo_time_utc(p, "America/New_York")
+    t, device, time_from = photo_time_utc(p, "America/New_York")
     assert t == datetime(2026, 11, 2, 17, 0, tzinfo=timezone.utc)
-    assert device == "Synthetic Cam"
+    assert device == "Synthetic Cam" and time_from == "exif"
 
 
 def test_exif_time_without_offset_uses_default_zone(plate_factory):
     p = plate_factory("a.jpg", datetime(2026, 7, 1, 12, 0), offset=None)
-    t, _ = photo_time_utc(p, "America/New_York")
+    t, _, _ = photo_time_utc(p, "America/New_York")
     assert t == datetime(2026, 7, 1, 16, 0, tzinfo=timezone.utc)  # EDT in July
+
+
+def test_photo_without_exif_time_is_marked(plate_factory):
+    p = plate_factory("a.jpg", None)
+    _, _, time_from = photo_time_utc(p, "America/New_York")
+    assert time_from == "file"
+
+
+def test_iphone_style_heic_rotated(plate_factory, no_people):
+    pytest.importorskip("pillow_heif")
+    src = plate_factory("src.jpg", datetime(2026, 12, 1, 12, 30), seed=3)
+    with Image.open(src) as im:
+        exif = im.getexif()
+        exif[274] = 6  # orientation: rotate 90, as phones often store it
+        heic = src.with_name("IMG_0001.HEIC")
+        im.save(heic, format="HEIF", exif=exif.tobytes())
+    src.unlink()
+    photos = list(FolderSource(heic.parent).photos())
+    assert len(photos) == 1 and photos[0].time_from == "exif"
+    assert photos[0].taken_at_utc == datetime(2026, 12, 1, 17, 30, tzinfo=timezone.utc)
+    meal = build_meal(photos, no_people)
+    assert (meal.frame.width, meal.frame.height) == (700, 900)  # rotation applied
 
 
 def test_grouping_by_gap(plate_factory):

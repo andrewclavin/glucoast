@@ -23,6 +23,7 @@ class RunSummary:
     estimates_skipped_existing: int = 0
     estimate_errors: list[str] = field(default_factory=list)
     dropped_photos: list[tuple[str, str]] = field(default_factory=list)
+    photos_without_exif_time: list[str] = field(default_factory=list)
 
 
 def run(
@@ -39,7 +40,9 @@ def run(
     estimators = list(estimators)
     summary = RunSummary()
     frames_dir.mkdir(parents=True, exist_ok=True)
-    groups = group_into_meals(source.photos(), gap_minutes=gap_minutes)
+    photos = list(source.photos())
+    summary.photos_without_exif_time = [str(p.path) for p in photos if p.time_from != "exif"]
+    groups = group_into_meals(photos, gap_minutes=gap_minutes)
     if limit:
         groups = groups[:limit]
 

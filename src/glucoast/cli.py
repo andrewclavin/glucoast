@@ -72,6 +72,15 @@ def cmd_run(args, settings) -> int:
         f"\nmeals: {summary.meals_seen}, no usable photo: {summary.meals_skipped_no_frame}, "
         f"estimates written: {summary.estimates_written}, already done: {summary.estimates_skipped_existing}"
     )
+    if summary.photos_without_exif_time:
+        n = len(summary.photos_without_exif_time)
+        print(
+            f"warning: {n} photo(s) had no capture time, so the file's modified time was used. "
+            "If they were copied off the phone, that is probably the copy time and their pump "
+            "matches will be wrong. Re-export them with their original data (see README)."
+        )
+        for path in summary.photos_without_exif_time[:5]:
+            print(f"  {path}")
     if summary.dropped_photos:
         print(f"photos dropped: {len(summary.dropped_photos)} (people, blur or unreadable)")
     for line in summary.estimate_errors:

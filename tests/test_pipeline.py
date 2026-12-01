@@ -43,6 +43,7 @@ def test_run_match_report(plate_factory, tmp_path, no_people, synthetic_grid):
     assert summary.meals_seen == 3
     assert summary.estimates_written == 9
     assert len(summary.estimate_errors) == 3
+    assert summary.photos_without_exif_time == []
 
     # Re-running skips successful estimates and retries failures only.
     again = run(FolderSource(photo_dir), [good, low, broken], store, tmp_path / "data" / "frames",
